@@ -1,167 +1,229 @@
-/* DML commands */ 
-use collage;
-show databases ;
-create table Employees (EmpID int, FirstName varchar(10),
-LastName varchar(10), EmpAge int, Empzone varchar(10));
-desc Employees;
-insert into Employees
- values(1,'Rita','Zade',20,'West');
-select * from Employees;
 
-insert into Employees(EmpID, FirstName, LastName, EmpAge, EmpZone)
- values(2,'Null','Joshi',22,'North') ,
-	   (2, 'Ram','Joshi',24,'North'),
-       (3, 'Ram',Null, 25, Null);
-       
-INSERT INTO Employees(EmpID, FirstName, LastName, EmpAge, EmpZone)
-VALUES
-(5, 'Geeta', 'Rao', NULL, NULL),
-(6, NULL, 'Garg', NULL, NULL);       
+-- ==========================================
+-- PART 1: DML COMMANDS
+-- ==========================================
 
-show tables;
-select * from Employees;
-
-update Employees set Firstname = 'Sita' where EmpAge=24;
+CREATE DATABASE IF NOT EXISTS collage;
 USE collage;
+
+DROP TABLE IF EXISTS Employees;
+
+CREATE TABLE Employees (
+    EmpID INT,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    EmpAge INT,
+    EmpZone VARCHAR(20)
+);
+
+-- Display table structure
+DESC Employees;
+
+-- Insert one row
+INSERT INTO Employees
+VALUES (1, 'Rita', 'Zade', 20, 'West');
+
+-- Insert multiple rows
+INSERT INTO Employees
+    (EmpID, FirstName, LastName, EmpAge, EmpZone)
+VALUES
+    (2, 'Rashi', 'Joshi', 22, 'North'),
+    (3, 'Ram', 'Joshi', 24, 'North'),
+    (4, 'Ram', NULL, 25, NULL),
+    (5, 'Geeta', 'Rao', NULL, NULL),
+    (6, NULL, 'Garg', NULL, NULL);
+
 SELECT * FROM Employees;
 
-/* update Multiple field value */
-update Employees SET LastName = 'Sharma', EmpZone = 'South'
-where EmpID = 3; -- update multiple fields 
-select * from Employees;
+SHOW TABLES;
 
-update Employees SET FirstName = 'Mahima', EmpAge = 23 , EmpZone = 'South'
-where EmpID = 6; -- update multiple fields 
-select * from Employees;
+-- Update one field
+UPDATE Employees
+SET FirstName = 'Sita'
+WHERE EmpAge = 24;
 
-/*update Employees SET EmpID = '5'
-where Name = Mahima; -- update multiple fields 
-select * from Employees;-*/
+SELECT * FROM Employees;
 
-delete from Employees where EmpID = 2 ;
-select * from Employees;
+-- Update multiple fields
+UPDATE Employees
+SET LastName = 'Sharma', EmpZone = 'South'
+WHERE EmpID = 3;
 
--- truncate - delete the rows from the table
-truncate table Employees;
-select * from Employees;
+SELECT * FROM Employees;
 
-/* SQL Constraint Primary Key, NOT NULL, Unique,
-Foreign key and check Constraint*/
-/* The following constraints are commonly used in SQL:
-NOT NULL - Ensures that a column cannot have a NULL value.
-UNIQUE - Ensures that all values in a column are unique (different)
-A table can have multiple unique value 
-Primary key - A combination of a NOT NULL and UNIQUE.
-Uniquely identifies each row in a table.
-Foreign key constraint - Prevents actions that colud destory links between the table.
-check - Ensures that values in  a column satifies a: specific condition.
+UPDATE Employees
+SET FirstName = 'Mahima',
+    EmpAge = 23,
+    EmpZone = 'South'
+WHERE EmpID = 6;
+
+SELECT * FROM Employees;
+
+-- Delete rows with EmpID 2
+DELETE FROM Employees
+WHERE EmpID = 2;
+
+SELECT * FROM Employees;
+
+-- TRUNCATE removes all rows
+-- Uncomment only when you want to empty the table.
+-- TRUNCATE TABLE Employees;
+-- SELECT * FROM Employees;
 
 
-	-- Not null constraints*/
-Drop database company_db;
-Create database company_db;
-use company_db;
+-- ==========================================
+-- PART 2: NOT NULL CONSTRAINT
+-- ==========================================
 
-create table Employees(EmpID int NOT NULL, FirstName varchar(50),
-LastName varchar(10), EmpAge int);
-drop table Employees;
-
-DROP DATABASE IF EXISTS company_db;
-
-CREATE DATABASE company_db;
-
+CREATE DATABASE IF NOT EXISTS company_db;
 USE company_db;
+
+DROP TABLE IF EXISTS Employees;
+
 CREATE TABLE Employees (
     EmpID INT NOT NULL,
     FirstName VARCHAR(50),
-    LastName VARCHAR(10),
+    LastName VARCHAR(50),
     EmpAge INT
 );
 
 INSERT INTO Employees
 VALUES (23, 'Riya', 'Rao', 20);
+
 SELECT * FROM Employees;
+DESC Employees;
 
-/* unique key constraints */
-create table Employee1(EmpID int NOT NULL, FirstName varchar(50), LastName varchar(10), EmpAge int , unique(EmpID));
-desc Employee1;
+-- This would give an error because EmpID is NOT NULL:
+-- INSERT INTO Employees VALUES (NULL, 'Riya', 'Rao', 20);
 
-insert into Employee1 values(1, 'Ravi', 'Kumar',22); 
-insert into Employee1 values(2, 'Ravi', 'kumar',23);
-select * from Employee1;
-Desc Employee1;
 
-create table Employee2(EmpID int NOT NULL, FirstName varchar(50), LastName varchar(10), EmpAge int , check(EmpAge>20));
-desc Employee2 ;
-insert into Employee2 values(1,'Geets','kuamri',15); -- gives error
-insert into Employee2 values(1, 'Ravi','Kumar',22);
-select * from Employee2;
+-- ==========================================
+-- PART 3: UNIQUE CONSTRAINT
+-- ==========================================
 
--- check constraint using alter command 
-Alter table Employee2 Add column Salary int;
-Alter table Employee2 add check(salary >=5000);
-desc Employee2;
-select * from Employee2;
+DROP TABLE IF EXISTS Employee1;
 
-update Employee2 set salary=20000;
-desc Employee2;
-select * from Employee2;
+CREATE TABLE Employee1 (
+    EmpID INT NOT NULL,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    EmpAge INT,
+    UNIQUE (EmpID)
+);
 
-/* check constraint on multiple rows */
-create table Employee3(EmpID int Primary Key, FirstName varchar(10), LastName varchar(10), EmpAge int );
-desc Employee3 ;
+INSERT INTO Employee1
+VALUES
+    (1, 'Ravi', 'Kumar', 22),
+    (2, 'Ravi', 'Kumar', 23);
 
-insert into Employee3 values(1,'Ram','kumar',20);
+SELECT * FROM Employee1;
+DESC Employee1;
 
-/* To allow naming and defininga check constraint on multiple columns */
-ALTER TABLE Employee3 ADD COLUMN Salary INT;
-Alter table Employee3 add constraint chk_Emp_salary
-check(EmpAge>20 AND salary >=5000);
-desc Employee3;
+-- This would give an error because EmpID 1 already exists:
+-- INSERT INTO Employee1 VALUES (1, 'Amit', 'Patel', 25);
 
-insert into Employee3 values(2,'Geet','Gore',13,4000);
-desc Employee3;
-select * from Employee3;
 
-Alter table Employee3 drop check salary;
+-- ==========================================
+-- PART 4: CHECK CONSTRAINT
+-- ==========================================
 
-Show CREATE TABLE Employee3;
-ALTER TABLE Employee3 DROP CHECK chk_EmpAge_salary;
-insert into Employee3 values(5,'Anushka','Naik',10,10000);
+DROP TABLE IF EXISTS Employee2;
 
-/*Default constraint - set deault value for a cloumn if no value is specified;*/
-create table Employee4(EmpID int NOT NULL, FirstName varchar(50), LastName varchar(10), EmpDept varchar(50) Default 'Operations');
-desc Employee2 ;
-insert into Employee4 values (1 , 'Palak' , 'Kolambe');
-insert into Employee4 values (1 , 'Pranav' , 'Kolambe');
-select * from Employee4;
+CREATE TABLE Employee2 (
+    EmpID INT,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    EmpAge INT,
+    CHECK (EmpAge > 20)
+);
 
-INSERT INTO Employee4(EmpID, FirstName, LastName)
-VALUES (1, 'Palak', 'Kolambe');
+-- Age 15 would violate the CHECK constraint.
+-- INSERT INTO Employee2
+-- VALUES (1, 'Geeta', 'Kumari', 15);
 
-INSERT INTO Employee4(EmpID, FirstName, LastName)
-VALUES (2, 'Pranav', 'Kolambe');
+INSERT INTO Employee2
+VALUES (1, 'Ravi', 'Kumar', 22);
+
+SELECT * FROM Employee2;
+
+-- Add Salary column
+ALTER TABLE Employee2
+ADD COLUMN Salary INT;
+
+-- Add another CHECK constraint
+ALTER TABLE Employee2
+ADD CONSTRAINT chk_salary
+CHECK (Salary >= 5000);
+
+UPDATE Employee2
+SET Salary = 20000;
+
+SELECT * FROM Employee2;
+DESC Employee2;
+
+
+-- ==========================================
+-- PART 5: PRIMARY KEY AND MULTIPLE-COLUMN CHECK
+-- ==========================================
+
+DROP TABLE IF EXISTS Employee3;
+
+CREATE TABLE Employee3 (
+    EmpID INT PRIMARY KEY,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    EmpAge INT
+);
+
+ALTER TABLE Employee3
+ADD COLUMN Salary INT;
+
+-- Both conditions must be satisfied
+ALTER TABLE Employee3
+ADD CONSTRAINT chk_emp_salary
+CHECK (EmpAge > 20 AND Salary >= 5000);
+
+-- Valid record
+INSERT INTO Employee3
+VALUES (1, 'Ram', 'Kumar', 25, 10000);
+
+-- Invalid record: age is below 21 and salary is below 5000.
+-- INSERT INTO Employee3
+-- VALUES (2, 'Geet', 'Gore', 19, 4000);
+
+SELECT * FROM Employee3;
+DESC Employee3;
+
+-- Remove the CHECK constraint using its correct name
+ALTER TABLE Employee3
+DROP CHECK chk_emp_salary;
+
+-- This insert is valid after removing the CHECK constraint
+INSERT INTO Employee3
+VALUES (2, 'Anushka', 'Naik', 19, 4000);
+
+SELECT * FROM Employee3;
+SHOW CREATE TABLE Employee3;
+
+
+-- ==========================================
+-- PART 6: DEFAULT CONSTRAINT
+-- ==========================================
+
+DROP TABLE IF EXISTS Employee4;
+
+CREATE TABLE Employee4 (
+    EmpID INT NOT NULL,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    EmpDept VARCHAR(50) DEFAULT 'Operations'
+);
+
+-- EmpDept is omitted, so the default is used
+INSERT INTO Employee4 (EmpID, FirstName, LastName)
+VALUES
+    (1, 'Palak', 'Kolambe'),
+    (2, 'Pranav', 'Kolambe');
 
 SELECT * FROM Employee4;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
+DESC Employee4;
